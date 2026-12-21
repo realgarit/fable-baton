@@ -4,7 +4,8 @@
 # notice once the count crosses FABLE_BATON_TRIPWIRE (default 4), then every
 # 6 calls after that. Agent/Task calls reset the counter to 0. Any parse
 # failure or unrecognized tool is a silent no-op - this must never break a
-# session.
+# session. Tool calls with agent_id set run inside a subagent and are ignored
+# so they never affect the parent session's counter.
 python3 -c '
 import json
 import os
@@ -16,6 +17,9 @@ def main():
     try:
         payload = json.load(sys.stdin)
     except Exception:
+        return
+
+    if payload.get("agent_id"):
         return
 
     tool_name = payload.get("tool_name")

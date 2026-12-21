@@ -10,7 +10,7 @@ One-time setup for fable-baton. Run each step in order. Never rewrite `~/.claude
 ## Step 1 - Read current state
 
 1. Read `~/.claude/settings.json` (if missing, you will create a minimal one).
-2. Check `echo "$CLAUDE_CODE_SUBAGENT_MODEL"`. If set, warn the user: this variable silently overrides every agent's `model` frontmatter and defeats the tiering. Recommend unsetting it, but do not unset it yourself without approval.
+2. Check `echo "$CLAUDE_CODE_SUBAGENT_MODEL"` and `echo "$CLAUDE_CODE_SUBAGENT_EFFORT"`. If `CLAUDE_CODE_SUBAGENT_MODEL` is set, warn the user: it silently overrides every agent's `model` frontmatter and defeats the tiering. If `CLAUDE_CODE_SUBAGENT_EFFORT` is set, warn that it overrides every agent's `effort` frontmatter. Recommend unsetting them, but do not unset them yourself without approval.
 3. Check what outranks the user settings file: `echo "$ANTHROPIC_MODEL"`, and a `model` key in `.claude/settings.json`, `.claude/settings.local.json` (current project), or managed settings. Any of these beats `~/.claude/settings.json`. Report them, but do not edit them.
 
 A note on the `best` alias: from Claude Code 2.1.321 on, `best` resolves to the same model as `opus`. Older guides (and older versions of this skill) used `best` to get Fable. Treat an existing `"best"` as a stale setup, not as a deliberate choice.
@@ -22,7 +22,7 @@ Show the user exactly what you will change before writing anything:
 | Key | Rule |
 |---|---|
 | `model` | Ask which model should conduct: Fable (recommended) or keep the current setting. Then: absent and Fable chosen → set `"fable"`. `"best"` → explain that it now means Opus and offer `"fable"`; if the user wants Opus, write `"opus"` so the intent is explicit. `"opus"`, `"opus[1m]"`, or a `claude-opus-*` ID → this is a deliberate choice; keep it unless the user asks to switch. `"fable"` or a `claude-fable-*` ID → no change. Anything else → ask: keep theirs, or switch to `"fable"`? |
-| `fallbackModel` | If absent → add `["opus", "sonnet"]` (covers overload/unavailability). If present → leave it. |
+| `fallbackModel` | If absent → add `["opus", "sonnet"]` (covers overload, unavailable, and non-retryable server errors such as `529`; it does not trigger on `429` rate limits, billing errors, or weekly quota exhaustion). If present → leave it. |
 | `availableModels` | Only if the key already exists (it is an allowlist): ensure it contains `"opus"`, `"sonnet"`, `"haiku"`, and the chosen main-model value. If absent → do not add it. |
 
 Back up the file first: copy it to `~/.claude/settings.json.baton-backup-<YYYYMMDD-HHMMSS>` (skip if the file didn't exist).

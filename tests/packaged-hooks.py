@@ -57,6 +57,15 @@ with tempfile.TemporaryDirectory(prefix="fable baton packaging ") as temporary:
     prompt = invoke("UserPromptSubmit", {"session_id": session})
     assert "Sonnet session" in prompt
     assert not invoke("PostToolUse", {"session_id": session, "tool_name": "Bash"}).strip()
+    # Subagent calls carry agent_id and must not increment or reset the parent counter.
+    assert not invoke(
+        "PostToolUse",
+        {"session_id": session, "tool_name": "Read", "agent_id": "subagent-1", "agent_type": "scout"},
+    ).strip()
+    assert not invoke(
+        "PostToolUse",
+        {"session_id": session, "tool_name": "Agent", "agent_id": "subagent-1", "agent_type": "scout"},
+    ).strip()
     notice = json.loads(invoke("PostToolUse", {"session_id": session, "tool_name": "Read"}))
     context = notice["hookSpecificOutput"]["additionalContext"]
     assert "2 consecutive" in context and "Sonnet session" in context

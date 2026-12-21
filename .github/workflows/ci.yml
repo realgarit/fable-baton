@@ -1,11 +1,8 @@
+# Manual only since 2026-12-10: CI is hosting only (owner, 2026-12-10). Tests and checks run locally.
+# Start it from Actions (Run workflow) when you want these checks.
 name: CI
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-  # dependabot-automerge starts this on main after its merge.
   workflow_dispatch:
 
 jobs:

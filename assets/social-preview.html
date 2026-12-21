@@ -1,110 +1,297 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <style>
-  html,body{margin:0;padding:0;background:#0e0c0a;}
-  *{font-family:-apple-system,'SF Pro Display','Segoe UI',sans-serif;}
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 1280px;
+    height: 640px;
+    overflow: hidden;
+    background: #110d0b;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1280px;
+    height: 640px;
+    background:
+      radial-gradient(700px 560px at 78% 48%, rgba(224, 122, 95, 0.18), rgba(224, 122, 95, 0) 68%),
+      radial-gradient(520px 420px at 14% 88%, rgba(242, 166, 121, 0.07), rgba(242, 166, 121, 0) 70%),
+      linear-gradient(135deg, #14100e 0%, #110d0b 52%, #19130f 100%);
+    overflow: hidden;
+  }
+
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(245, 232, 215, 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 90% 90% at 62% 50%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 90% at 62% 50%, #000 35%, transparent 100%);
+  }
+
+  .border-frame {
+    position: absolute;
+    inset: 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(245, 232, 215, 0.085);
+  }
+
+  .left {
+    position: absolute;
+    left: 72px;
+    top: 108px;
+    width: 530px;
+    z-index: 2;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(232, 130, 90, 0.12);
+    border: 1px solid rgba(232, 130, 90, 0.30);
+    color: #f3b58f;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin-bottom: 26px;
+  }
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f09468;
+    box-shadow: 0 0 10px rgba(240, 148, 104, 0.9);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .logo-mark {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #2a1d17 0%, #1d1511 100%);
+    border: 1px solid rgba(240, 148, 104, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 224, 198, 0.12);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 68px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: #f7f0e8;
+  }
+
+  .tagline {
+    margin: 0 0 24px;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #e2cfc0;
+    letter-spacing: -0.015em;
+  }
+
+  .desc {
+    margin: 0 0 34px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #9e8f81;
+  }
+
+  .cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 22px;
+    border-radius: 12px;
+    background: rgba(28, 22, 18, 0.94);
+    border: 1px solid rgba(245, 232, 215, 0.14);
+    font-family: "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    font-size: 16px;
+    color: #f0caa0;
+    margin-bottom: 26px;
+  }
+  .cmd-prompt { color: #e8825a; font-weight: 700; }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #7d6f63;
+  }
+  .meta-sep { width: 3px; height: 3px; border-radius: 50%; background: #5b4f45; }
+
+  .stage {
+    position: absolute;
+    right: 54px;
+    top: 86px;
+    width: 590px;
+    height: 468px;
+  }
+
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 590px;
+    height: 468px;
+    z-index: 1;
+  }
+
+  .hub {
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    transform: translateX(-50%);
+    width: 288px;
+    padding: 15px 20px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(44, 31, 24, 0.96) 0%, rgba(28, 21, 17, 0.96) 100%);
+    border: 1px solid rgba(240, 148, 104, 0.55);
+    box-shadow: 0 0 46px rgba(232, 130, 90, 0.25), 0 18px 36px rgba(0, 0, 0, 0.45);
+    z-index: 3;
+    text-align: center;
+  }
+
+  .hub-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 4px; }
+  .hub-dot { width: 10px; height: 10px; border-radius: 50%; background: #f09468; box-shadow: 0 0 12px rgba(240, 148, 104, 0.95); }
+  .hub-title { font-size: 20px; font-weight: 700; color: #fff3e6; }
+  .hub-tier {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #f3b58f; background: rgba(240, 148, 104, 0.14); border: 1px solid rgba(240, 148, 104, 0.30);
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .hub-sub { font-size: 12.5px; color: #bca694; }
+
+  .cards {
+    position: absolute;
+    left: 16px; right: 16px; top: 194px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px 44px;
+    z-index: 3;
+  }
+
+  .card {
+    padding: 15px 16px 14px;
+    border-radius: 14px;
+    background: rgba(25, 20, 17, 0.94);
+    border: 1px solid rgba(245, 232, 215, 0.11);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+  }
+
+  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .card-name {
+    display: flex; align-items: center; gap: 8px;
+    font-family: "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    font-size: 15.5px; font-weight: 700; color: #f3ebe2;
+  }
+  .c-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .card-desc { font-size: 12.5px; line-height: 1.4; color: #96877a; }
+
+  .scout .c-dot { background: #5eead4; box-shadow: 0 0 10px rgba(94, 234, 212, 0.7); }
+  .scout .badge { color: #5eead4; background: rgba(94, 234, 212, 0.10); border: 1px solid rgba(94, 234, 212, 0.25); }
+  .executor .c-dot { background: #60a5fa; box-shadow: 0 0 10px rgba(96, 165, 250, 0.7); }
+  .executor .badge { color: #7bb8ff; background: rgba(96, 165, 250, 0.10); border: 1px solid rgba(96, 165, 250, 0.25); }
+  .architect .c-dot { background: #c084fc; box-shadow: 0 0 10px rgba(192, 132, 252, 0.7); }
+  .architect .badge { color: #cf9eff; background: rgba(192, 132, 252, 0.10); border: 1px solid rgba(192, 132, 252, 0.25); }
+  .verifier .c-dot { background: #86efac; box-shadow: 0 0 10px rgba(134, 239, 172, 0.7); }
+  .verifier .badge { color: #86efac; background: rgba(134, 239, 172, 0.10); border: 1px solid rgba(134, 239, 172, 0.25); }
+
+  .hooks-bar {
+    position: absolute; left: 16px; right: 16px; bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-radius: 11px;
+    background: rgba(22, 18, 15, 0.86); border: 1px solid rgba(245, 232, 215, 0.08);
+    font-family: "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    font-size: 11.5px; color: #9e8f81; z-index: 3;
+  }
+  .hook-pill { display: inline-flex; align-items: center; gap: 6px; }
+  .hook-check { width: 6px; height: 6px; border-radius: 50%; background: #e8825a; }
 </style>
 </head>
 <body>
-<svg width="1280" height="640" viewBox="0 0 1280 640" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#181310"/>
-      <stop offset="1" stop-color="#241a12"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.55">
-      <stop offset="0" stop-color="#e8825a" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="#e8825a" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="stage" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2e2118"/>
-      <stop offset="1" stop-color="#1c1410"/>
-    </linearGradient>
-  </defs>
+<div class="canvas">
+  <div class="grid"></div>
+  <div class="border-frame"></div>
 
-  <rect width="1280" height="640" fill="url(#bg)"/>
-  <rect x="640" y="0" width="640" height="640" fill="url(#glow)"/>
+  <div class="left">
+    <div class="eyebrow"><span class="eyebrow-dot"></span><span>CLAUDE CODE PLUGIN · v1.6.0</span></div>
+    <div class="brand-row">
+      <div class="logo-mark">
+        <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+          <path d="M10 38L34 14" stroke="#f7f0e8" stroke-width="4" stroke-linecap="round"/>
+          <path d="M36 6L38.2 11.8L44 14L38.2 16.2L36 22L33.8 16.2L28 14L33.8 11.8L36 6Z" fill="#f6bd82"/>
+          <circle cx="14" cy="14" r="3.5" fill="#5eead4" opacity="0.85"/>
+          <circle cx="34" cy="34" r="3.5" fill="#c084fc" opacity="0.85"/>
+        </svg>
+      </div>
+      <h1>fable-baton</h1>
+    </div>
+    <p class="tagline">Fable holds the baton. The orchestra plays.</p>
+    <p class="desc">Keep Fable on judgment, architecture, and review.<br>Route labor to tiered Opus, Sonnet, and Haiku subagents<br>with hooks that enforce delegation every turn.</p>
+    <div class="cmd"><span class="cmd-prompt">&gt;</span><span>/plugin install fable-baton@fable-baton</span></div>
+    <div class="meta"><span>MIT License</span><span class="meta-sep"></span><span>Zero config</span><span class="meta-sep"></span><span>Agent-isolated hooks</span></div>
+  </div>
 
-  <!-- left: wordmark -->
-  <text x="84" y="208" font-size="84" font-weight="800" fill="#f5efe8" letter-spacing="-2">fable-baton</text>
-  <text x="88" y="268" font-size="30" fill="#c9b9a8">Fable 5 holds the baton. The orchestra plays.</text>
+  <div class="stage">
+    <svg class="wires" viewBox="0 0 590 468" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="295" cy="74" r="90" stroke="rgba(240,148,104,0.18)" stroke-width="1"/>
+      <circle cx="295" cy="74" r="144" stroke="rgba(240,148,104,0.09)" stroke-width="1"/>
+      <path d="M 225 106 C 185 138, 142 142, 142 194" stroke="#5eead4" stroke-width="2" opacity="0.65"/>
+      <path d="M 365 106 C 405 138, 448 142, 448 194" stroke="#60a5fa" stroke-width="2" opacity="0.65"/>
+      <path d="M 286 106 L 286 332 Q 286 354 264 354" stroke="#c084fc" stroke-width="2" opacity="0.62"/>
+      <path d="M 304 106 L 304 332 Q 304 354 326 354" stroke="#86efac" stroke-width="2" opacity="0.62"/>
+    </svg>
 
-  <text x="88" y="342" font-size="22" fill="#8f8172">Fable keeps the judgment. Tiered agents do the labor.</text>
-  <text x="88" y="376" font-size="22" fill="#8f8172">Delegation enforced by hooks, proven in CI.</text>
+    <div class="hub">
+      <div class="hub-row"><span class="hub-dot"></span><span class="hub-title">Fable</span><span class="hub-tier">Conductor</span></div>
+      <div class="hub-sub">Intent · architecture · tradeoffs · review</div>
+    </div>
 
-  <rect x="84" y="428" rx="12" width="520" height="58" fill="#26201a" stroke="#3d3227" stroke-width="1.5"/>
-  <text x="110" y="465" font-size="21" font-family="SF Mono, Menlo, monospace" fill="#e8b98a">/plugin install fable-baton@fable-baton</text>
+    <div class="cards">
+      <div class="card scout">
+        <div class="card-top"><span class="card-name"><span class="c-dot"></span>scout</span><span class="badge">Haiku</span></div>
+        <div class="card-desc">Scoped discovery, file reads, log summaries, simple checks</div>
+      </div>
+      <div class="card executor">
+        <div class="card-top"><span class="card-name"><span class="c-dot"></span>executor</span><span class="badge">Sonnet</span></div>
+        <div class="card-desc">Designed edits, tests, local refactors, clear fixes</div>
+      </div>
+      <div class="card architect">
+        <div class="card-top"><span class="card-name"><span class="c-dot"></span>architect</span><span class="badge">Opus</span></div>
+        <div class="card-desc">Deep debugging, high-risk &amp; safeguard-sensitive work</div>
+      </div>
+      <div class="card verifier">
+        <div class="card-top"><span class="card-name"><span class="c-dot"></span>verifier</span><span class="badge">Haiku</span></div>
+        <div class="card-desc">Evidence checks, test suites, diff audits. Never fixes</div>
+      </div>
+    </div>
 
-  <text x="88" y="548" font-size="20" fill="#6e6255">MIT · zero config · every repo, every session</text>
-
-  <!-- stage -->
-  <ellipse cx="960" cy="576" rx="330" ry="52" fill="url(#stage)"/>
-
-  <!-- conductor podium -->
-  <path d="M 920 470 L 1000 470 L 992 512 L 928 512 Z" fill="#33251a"/>
-  <rect x="914" y="464" width="92" height="10" rx="5" fill="#453222"/>
-
-  <!-- conductor: original blob character -->
-  <g>
-    <!-- body -->
-    <path d="M 926 462 C 922 408 938 372 960 372 C 982 372 998 408 994 462 Z" fill="#e8825a"/>
-    <!-- head -->
-    <circle cx="960" cy="346" r="34" fill="#ef9068"/>
-    <!-- eyes -->
-    <circle cx="948" cy="342" r="4.5" fill="#241a12"/>
-    <circle cx="972" cy="342" r="4.5" fill="#241a12"/>
-    <!-- smile -->
-    <path d="M 950 358 Q 960 366 970 358" stroke="#241a12" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <!-- right arm resting -->
-    <path d="M 992 408 Q 1014 420 1010 440" stroke="#e8825a" stroke-width="14" fill="none" stroke-linecap="round"/>
-    <!-- left arm raised with baton -->
-    <path d="M 930 406 Q 906 384 892 356" stroke="#e8825a" stroke-width="14" fill="none" stroke-linecap="round"/>
-    <line x1="892" y1="356" x2="856" y2="298" stroke="#f5efe8" stroke-width="5" stroke-linecap="round"/>
-    <!-- sparkle at baton tip -->
-    <path d="M 850 288 L 854 278 L 858 288 L 868 292 L 858 296 L 854 306 L 850 296 L 840 292 Z" fill="#ffd9a0"/>
-  </g>
-
-  <!-- music notes -->
-  <text x="1046" y="300" font-size="30" fill="#c9b9a8" opacity="0.8">&#9834;</text>
-  <text x="1092" y="352" font-size="24" fill="#a08f7c" opacity="0.7">&#9835;</text>
-  <text x="806" y="252" font-size="24" fill="#a08f7c" opacity="0.6">&#9834;</text>
-
-  <!-- orchestra: four tiered agents -->
-  <g text-anchor="middle">
-    <!-- scout -->
-    <circle cx="756" cy="520" r="26" fill="#7ad3c9"/>
-    <circle cx="747" cy="516" r="3.4" fill="#12302c"/>
-    <circle cx="765" cy="516" r="3.4" fill="#12302c"/>
-    <path d="M 749 527 Q 756 532 763 527" stroke="#12302c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <text x="756" y="580" font-size="19" font-weight="700" fill="#d8cfc4">scout</text>
-    <text x="756" y="604" font-size="16" fill="#8f8172">Haiku</text>
-
-    <!-- executor -->
-    <circle cx="884" cy="546" r="26" fill="#6fa8ff"/>
-    <circle cx="875" cy="542" r="3.4" fill="#101f38"/>
-    <circle cx="893" cy="542" r="3.4" fill="#101f38"/>
-    <path d="M 877 553 Q 884 558 891 553" stroke="#101f38" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <text x="884" y="606" font-size="19" font-weight="700" fill="#d8cfc4">executor</text>
-    <text x="884" y="630" font-size="16" fill="#8f8172">Sonnet</text>
-
-    <!-- architect -->
-    <circle cx="1036" cy="546" r="26" fill="#b78af7"/>
-    <circle cx="1027" cy="542" r="3.4" fill="#221238"/>
-    <circle cx="1045" cy="542" r="3.4" fill="#221238"/>
-    <path d="M 1029 553 Q 1036 558 1043 553" stroke="#221238" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <text x="1036" y="606" font-size="19" font-weight="700" fill="#d8cfc4">architect</text>
-    <text x="1036" y="630" font-size="16" fill="#8f8172">Opus</text>
-
-    <!-- verifier -->
-    <circle cx="1164" cy="520" r="26" fill="#8fd97a"/>
-    <circle cx="1155" cy="516" r="3.4" fill="#16300f"/>
-    <circle cx="1173" cy="516" r="3.4" fill="#16300f"/>
-    <path d="M 1157 527 Q 1164 532 1171 527" stroke="#16300f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <text x="1164" y="580" font-size="19" font-weight="700" fill="#d8cfc4">verifier</text>
-    <text x="1164" y="604" font-size="16" fill="#8f8172">Haiku</text>
-  </g>
-</svg>
+    <div class="hooks-bar">
+      <span class="hook-pill"><span class="hook-check"></span>SessionStart · policy</span>
+      <span class="hook-pill"><span class="hook-check"></span>UserPromptSubmit · nudge</span>
+      <span class="hook-pill"><span class="hook-check"></span>PostToolUse · tripwire</span>
+    </div>
+  </div>
+</div>
 </body>
 </html>

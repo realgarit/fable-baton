@@ -95,6 +95,29 @@ jobs:
           fi
           echo "OK: post-reset call confirms counter is back at 1"
 
+          output="$(echo '{"tool_name":"Bash","session_id":"citest","agent_id":"subagent-1","agent_type":"scout"}' | bash hooks/inline-counter.sh)"
+          if [ -n "$output" ]; then
+            echo "FAIL: subagent call expected empty output, got: $output"
+            exit 1
+          fi
+          output="$(echo '{"tool_name":"Agent","session_id":"citest","agent_id":"subagent-1","agent_type":"scout"}' | bash hooks/inline-counter.sh)"
+          if [ -n "$output" ]; then
+            echo "FAIL: subagent Agent call expected empty output, got: $output"
+            exit 1
+          fi
+          for i in 2 3; do
+            output="$(echo '{"tool_name":"Bash","session_id":"citest"}' | bash hooks/inline-counter.sh)"
+            if [ -n "$output" ]; then
+              echo "FAIL: post-subagent call $i expected empty output, got: $output"
+              exit 1
+            fi
+          done
+          output="$(echo '{"tool_name":"Bash","session_id":"citest"}' | bash hooks/inline-counter.sh)"
+          case "$output" in
+            *additionalContext*"4 consecutive"*) echo "OK: subagent calls did not affect the parent counter" ;;
+            *) echo "FAIL: expected threshold 4 after ignored subagent calls, got: $output"; exit 1 ;;
+          esac
+
       - name: Tier adaptation test
         run: |
           rm -f "${TMPDIR:-/tmp}/fable-baton-tier-citier" "${TMPDIR:-/tmp}/fable-baton-count-citier"
@@ -150,6 +173,30 @@ jobs:
           case "$output" in
             *"Session model adaptation"*) echo "FAIL: fable session must not get an adaptation"; exit 1 ;;
             *) echo "OK: fable session gets the base policy only" ;;
+          esac
+
+          output="$(echo '{"model":"claude-fable-5-2","session_id":"citier"}' | CLAUDE_PLUGIN_ROOT=. bash hooks/session-start.sh)"
+          case "$output" in
+            *"Session model adaptation"*) echo "FAIL: fable 5.2 session must not get an adaptation"; exit 1 ;;
+            *) echo "OK: fable 5.2 session gets the base policy only" ;;
+          esac
+
+          output="$(echo '{"model":"claude-opus-5-5","session_id":"citier"}' | CLAUDE_PLUGIN_ROOT=. bash hooks/session-start.sh)"
+          case "$output" in
+            *"Session model adaptation: Opus"*) echo "OK: opus 5.5 session gets the opus adaptation" ;;
+            *) echo "FAIL: opus 5.5 adaptation missing from output"; exit 1 ;;
+          esac
+
+          output="$(echo '{"model":"claude-sonnet-5-5","session_id":"citier"}' | CLAUDE_PLUGIN_ROOT=. bash hooks/session-start.sh)"
+          case "$output" in
+            *"Session model adaptation: Sonnet"*) echo "OK: sonnet 5.5 session gets the sonnet adaptation" ;;
+            *) echo "FAIL: sonnet 5.5 adaptation missing from output"; exit 1 ;;
+          esac
+
+          output="$(echo '{"model":"claude-haiku-5-5","session_id":"citier"}' | CLAUDE_PLUGIN_ROOT=. bash hooks/session-start.sh)"
+          case "$output" in
+            *"Session model adaptation: Haiku"*) echo "OK: haiku 5.5 session gets the haiku adaptation" ;;
+            *) echo "FAIL: haiku 5.5 adaptation missing from output"; exit 1 ;;
           esac
 
           rm -f "${TMPDIR:-/tmp}/fable-baton-tier-citranscript" "${TMPDIR:-/tmp}/fable-baton-adapted-citranscript"

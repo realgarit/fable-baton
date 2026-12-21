@@ -37,7 +37,7 @@ No package manifest / build step; this is a plugin distributed as plain files (M
 
 - This file (`AGENTS.md`) is the single source of truth for agent instructions in this repo. `CLAUDE.md` and `.github/copilot-instructions.md` are pointers to it; never edit them, never duplicate content into them.
 - Shared repository skills live in `.agents/skills/` (one folder per skill with a `SKILL.md`). Codex scans this location natively. Keep any `.claude/skills/` compatibility bridge pointer-only or generated from this directory; never maintain two independent sources. New shared skills always go in `.agents/skills/`.
-- Claude-specific subagent definitions live in `.claude/agents/`. If you are not Claude Code, you may read them as role/process guidance.
+- Claude-specific subagent definitions live in `agents/`. If you are not Claude Code, you may read them as role/process guidance.
 - Session continuity across tools: before ending substantial work in ANY tool (Claude Code, Codex, Copilot), record durable context (decisions made, gotchas discovered, in-progress state worth resuming) in the "Working notes" section below, or fold it into the relevant section above. This is the shared memory between agents.
 
 ## Working notes
@@ -60,3 +60,5 @@ No package manifest / build step; this is a plugin distributed as plain files (M
 - 2026-10-13: Version 1.5.3 explicitly preserves all three executable hook modes and checks them in CI. On Windows, use git update-index --chmod=+x after staging hook scripts; an enabled core.fileMode setting can otherwise restore mode 644 during git add. Do not change repository Git configuration.
 
 - 2026-11-24: Version 1.5.4 switches baton-setup from `model: "best"` to `"fable"`. Claude Code 2.1.321+ resolves `best` to the same model as `opus`, so the old setup looked successful but ran Opus. The skill now treats an existing `best` as stale, keeps deliberate Opus settings, and has the user confirm the resolved model with `/model` in a fresh session.
+
+- 2026-12-21: Version 1.6.0 ignores subagent `PostToolUse` events carrying `agent_id` in `hooks/inline-counter.sh` so subagents stop polluting or resetting the parent counter (tests added in `tests/packaged-hooks.py` and `.github/workflows/ci.yml`), adds 5.2/5.5 model IDs to CI tier tests, updates `baton-setup` to check `CLAUDE_CODE_SUBAGENT_EFFORT` and clarify that `fallbackModel` handles overload errors (`529`) rather than quota/rate limits, refreshes `policy/orchestration.md` for Haiku 5.5's 100K input price jump and Fable 5.2's cybersecurity/biology fallbacks, and updates README/manifests to version-agnostic Fable phrasing (noting `/advisor` deprecation Jan 5, 2027). Intentionally left `effort: max` unchanged on `scout`/`verifier`/`executor` pending a fresh benchmark on Fable 5.2 / 5.5 pricing. Also fixed stale `.claude/agents/` path reference above.
